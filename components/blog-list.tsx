@@ -1,10 +1,35 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getBlogPosts } from "@/lib/blog-actions";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { CalendarDays } from "lucide-react";
 
 export async function BlogList() {
+  const supabaseReady = isSupabaseConfigured();
   const posts = await getBlogPosts();
+
+  if (!supabaseReady) {
+    return (
+      <div className="text-center py-12 max-w-lg mx-auto space-y-3">
+        <p className="text-muted-foreground">
+          Blog database is not connected on this machine yet.
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Copy <code className="text-foreground">.env.example</code> to{" "}
+          <code className="text-foreground">.env.local</code> and add your Supabase URL and anon key from{" "}
+          <a
+            href="https://supabase.com/dashboard/project/_/settings/api"
+            className="text-primary underline underline-offset-2"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Supabase API settings
+          </a>
+          , then restart <code className="text-foreground">npm run dev</code>.
+        </p>
+      </div>
+    );
+  }
 
   if (posts.length === 0) {
     return (

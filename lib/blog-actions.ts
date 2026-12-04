@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { revalidatePath } from "next/cache";
 
 export type BlogPost = {
@@ -16,6 +17,10 @@ export type BlogPost = {
 };
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
+  if (!isSupabaseConfigured()) {
+    return [];
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("blog_posts")
@@ -31,6 +36,10 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
 }
 
 export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+  if (!isSupabaseConfigured()) {
+    return null;
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("blog_posts")
@@ -47,6 +56,10 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
 }
 
 export async function createBlogPost(formData: FormData): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { success: false, error: "Supabase is not configured. Add credentials to .env.local." };
+  }
+
   const supabase = await createClient();
   
   const title = formData.get("title") as string;
@@ -80,6 +93,10 @@ export async function createBlogPost(formData: FormData): Promise<{ success: boo
 }
 
 export async function updateBlogPost(id: string, formData: FormData): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { success: false, error: "Supabase is not configured. Add credentials to .env.local." };
+  }
+
   const supabase = await createClient();
   
   const title = formData.get("title") as string;
@@ -123,6 +140,10 @@ export async function updateBlogPost(id: string, formData: FormData): Promise<{ 
 }
 
 export async function deleteBlogPost(id: string): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { success: false, error: "Supabase is not configured. Add credentials to .env.local." };
+  }
+
   const supabase = await createClient();
   
   const { error } = await supabase
